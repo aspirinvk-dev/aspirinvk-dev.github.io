@@ -1,14 +1,1 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.jkim.pilsa",
-      "sha256_cert_fingerprints": [
-        "B2:C5:AE:00:5A:56:28:12:D3:5E:52:B6:C7:31:A0:B7:B6:AE:65:5C:FB:10:DE:D7:1B:43:6B:51:0C:44:2D:97"
-      ]
-    }
-  }
-]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.jkim.pilsa","sha256_cert_fingerprints":["F1:C9:98:F0:56:B5:A3:DE:38:9F:13:70:5F:0F:B4:20:F2:EA:5B:14:E9:C3:F2:E1:61:B2:63:E8:83:7F:E7:1A","B2:C5:AE:00:5A:56:28:12:D3:5E:52:B6:C7:31:A0:B7:B6:AE:65:5C:FB:10:DE:D7:1B:43:6B:51:0C:44:2D:97"]}}]
