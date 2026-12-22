@@ -1,0 +1,19 @@
+{
+  "id": "/pilsa/",
+  "name": "동기부여 키보드 필사",
+  "short_name": "키보드 필사",
+  "description": "명언과 나의 다짐을 키보드로 한 글자씩 따라 쓰며 하루를 시작하는 동기부여 필사",
+  "lang": "ko",
+  "start_url": "/pilsa/",
+  "scope": "/pilsa/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E8E3F1",
+  "theme_color": "#E8E3F1",
+  "categories": ["lifestyle", "productivity", "education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
