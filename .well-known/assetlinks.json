@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jkim.pilsa",
+      "sha256_cert_fingerprints": [
+        "B2:C5:AE:00:5A:56:28:12:D3:5E:52:B6:C7:31:A0:B7:B6:AE:65:5C:FB:10:DE:D7:1B:43:6B:51:0C:44:2D:97"
+      ]
+    }
+  }
+]
