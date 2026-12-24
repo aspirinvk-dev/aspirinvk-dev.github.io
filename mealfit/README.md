@@ -1,7 +1,18 @@
 # 한끼핏
 
-한국어 PWA 프로토타입입니다. 개인 식재료와 기본 영양 정보 입력, 주간 식단 조합, 메뉴 아이디어 기능을 제공합니다. 입력 데이터는 브라우저 localStorage에 보관됩니다.
+한국어 PWA 프로토타입입니다. 식재료 등록, 사진 촬영/갤러리 선택, 주간 식단 아이디어를 제공합니다. 입력한 데이터와 사진은 브라우저 localStorage에 보관됩니다.
 
-웹 앱: https://aspirinvk-dev.github.io/mealfit/
+## 사진 및 오프라인 영양 추정
 
-Android Google Play 배포용 AAB 생성, 서명 키, Play Console 스토어 등록은 별도 준비가 필요합니다. 이 저장소에는 현재 웹 프로토타입 소스가 올라가 있습니다.
+사진에 영양성분표가 없으면 앱 내 기본 식품표에서 음식 종류와 중량을 선택해 열량·단백질을 계산할 수 있습니다. 계산은 기기 안에서 실행되며 서버나 데이터 연결이 필요하지 않습니다. 현재 기본 식품표는 자주 쓰는 18개 식품의 대표값/100g이며 실제 품종과 조리법에 따라 달라질 수 있는 참고 추정치입니다. 상세 영양정보는 [식약처 K-FIND 식품영양성분 데이터베이스](https://various.foodsafetykorea.go.kr/nutrient/)와 [농촌진흥청 농식품 올바로](https://www.nics.go.kr/food/kfi/fct/fctFoodSrch/list)에서 확인할 수 있습니다.
+
+사진 속 글자 자동 인식(OCR)은 현재 Tesseract.js와 한국어 학습 데이터를 외부 CDN에서 불러옵니다. 따라서 처음 OCR을 사용할 때는 인터넷 연결이 필요하며, OCR이 불가해도 음식 종류와 중량을 직접 선택하는 오프라인 계산은 사용할 수 있습니다. 음식 종류와 실제 중량은 사진 한 장만으로 정확히 판별하기 어려워 사용자가 선택·입력해야 합니다.
+
+## 웹 앱
+
+https://aspirinvk-dev.github.io/mealfit/
+
+## Android / Play Console
+
+현재 산출물은 웹/PWA 프로토타입입니다. Google Play 제출용 Android App Bundle(.aab), 서명 키, Play Console 등록 정보는 별도 준비가 필요합니다.
+
