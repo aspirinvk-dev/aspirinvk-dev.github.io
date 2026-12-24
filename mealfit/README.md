@@ -16,3 +16,6 @@ https://aspirinvk-dev.github.io/mealfit/
 
 현재 산출물은 웹/PWA 프로토타입입니다. Google Play 제출용 Android App Bundle(.aab), 서명 키, Play Console 등록 정보는 별도 준비가 필요합니다.
 
+
+
+식재료 목록에서 1~4주 식단을 생성하고, 각 기간별 메뉴 중복 방지 옵션을 설정할 수 있습니다.
