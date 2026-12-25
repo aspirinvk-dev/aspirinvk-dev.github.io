@@ -1,0 +1,37 @@
+name: Build Han-kki Fit Android AAB (unsigned)
+
+on:
+  push:
+    branches: [codex/mealfit-android-release-prep]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate Android project and sync web assets
+        working-directory: mealfit-android
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          node scripts/install-android-icons.mjs
+      - name: Build unsigned bundle
+        working-directory: mealfit-android/android
+        run: ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mealfit-unsigned-aab
+          path: mealfit-android/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
