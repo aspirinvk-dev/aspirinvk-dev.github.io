@@ -14,8 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: mealfit-android/package.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,7 +36,7 @@ jobs:
           npx cap sync android
       - name: Build unsigned bundle
         working-directory: mealfit-android/android
-        run: gradle bundleRelease
+        run: ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: mealfit-unsigned-aab
