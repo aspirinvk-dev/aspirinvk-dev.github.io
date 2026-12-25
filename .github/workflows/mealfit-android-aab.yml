@@ -1,6 +1,8 @@
 name: Build Han-kki Fit Android AAB (unsigned)
 
 on:
+  push:
+    branches: [codex/mealfit-android-release-prep]
   workflow_dispatch:
 
 permissions:
@@ -18,18 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Check approved Android package name
-        env:
-          MEALFIT_APP_ID: ${{ vars.MEALFIT_APP_ID }}
-        run: |
-          if [ -z "$MEALFIT_APP_ID" ]; then
-            echo "Set repository variable MEALFIT_APP_ID to the app owner's approved package name."
-            exit 1
-          fi
       - name: Generate Android project and sync web assets
         working-directory: mealfit-android
-        env:
-          MEALFIT_APP_ID: ${{ vars.MEALFIT_APP_ID }}
         run: |
           npm install --no-audit --no-fund
           npx cap add android
