@@ -1,10 +1,10 @@
 # 한끼핏 Android 패키징 시작점
 
-이 프로젝트는 저장소의 ../mealfit 웹 자산을 Android 앱 컨테이너에 패키징합니다. package name은 정해져 있지 않아 기본값을 두지 않았습니다. 소유자가 승인한 repository variable MEALFIT_APP_ID 없이는 동기화와 빌드가 중단됩니다.
+이 프로젝트는 저장소의 ../mealfit 웹 자산을 Android 앱 컨테이너에 패키징합니다. package name은 앱 소유자가 확정한 `com.ideaspray.mealfit`입니다.
 
 ## 로컬
 
-Node.js LTS, Android Studio/SDK, JDK를 준비하고 이 폴더에서 MEALFIT_APP_ID를 설정한 뒤 npm install, npx cap add android, npx cap sync android를 실행합니다. Android Studio에서 생성된 android 프로젝트를 열어 실기기 동작을 확인하세요.
+Node.js LTS, Android Studio/SDK, JDK를 준비하고 이 폴더에서 `npm install`, `npx cap add android`, `npx cap sync android`를 실행합니다. Android Studio에서 생성된 android 프로젝트를 열어 실기기 동작을 확인하세요.
 
 ## 서명
 
