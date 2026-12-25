@@ -1,0 +1,46 @@
+name: Build Han-kki Fit Android AAB (unsigned)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mealfit-android/package.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check approved Android package name
+        env:
+          MEALFIT_APP_ID: ${{ vars.MEALFIT_APP_ID }}
+        run: |
+          if [ -z "$MEALFIT_APP_ID" ]; then
+            echo "Set repository variable MEALFIT_APP_ID to the app owner's approved package name."
+            exit 1
+          fi
+      - name: Generate Android project and sync web assets
+        working-directory: mealfit-android
+        env:
+          MEALFIT_APP_ID: ${{ vars.MEALFIT_APP_ID }}
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+      - name: Build unsigned bundle
+        working-directory: mealfit-android/android
+        run: gradle bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mealfit-unsigned-aab
+          path: mealfit-android/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
