@@ -1,0 +1,75 @@
+name: Package Mealfit Android Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest app source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Generate complete Capacitor Android project
+        run: |
+          test -d mealfit || { echo "mealfit/ app source was not found"; exit 1; }
+          mkdir -p android-shell/www
+          cp -R mealfit/. android-shell/www/
+          cat > android-shell/package.json <<'EOF'
+          {
+            "name": "mealfit-android",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "9.1.1",
+              "@capacitor/core": "9.1.1"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "9.1.1",
+              "typescript": "5.9.3"
+            }
+          }
+          EOF
+          cat > android-shell/capacitor.config.ts <<'EOF'
+          import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.ideaspray.mealfit',
+            appName: '한끼핏',
+            webDir: 'www',
+            android: { allowMixedContent: false }
+          };
+          export default config;
+          EOF
+          cat > android-shell/README.md <<'EOF'
+          # 한끼핏 Android 프로젝트
+          이 패키지는 mealfit 웹 소스와 Capacitor Android 네이티브 프로젝트를 포함합니다.
+          android 폴더 안에 settings.gradle 및 app/src가 있습니다.
+          빌드하려면 JDK 21과 Android SDK가 필요합니다. 루트에서 npm install 및 npx cap sync android를 실행한 다음 Android Studio에서 android 폴더를 열거나 명령행에서 Gradle wrapper를 실행하세요.
+          서명 키는 포함하지 않았습니다. 본 프로젝트 ZIP에는 사용자 비밀이나 업로드 키가 없습니다.
+          EOF
+          cd android-shell
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+          test -f android/settings.gradle
+          test -d android/app/src
+          zip -qr "$RUNNER_TEMP/mealfit-android-project.zip" . -x 'node_modules/*' 'android/.gradle/*' 'android/app/build/*'
+          unzip -l "$RUNNER_TEMP/mealfit-android-project.zip" | grep -E 'android/settings.gradle|android/app/src/main/AndroidManifest.xml'
+      - name: Upload complete Android project
+        uses: actions/upload-artifact@v4
+        with:
+          name: mealfit-android-project
+          path: ${{ runner.temp }}/mealfit-android-project.zip
+          if-no-files-found: error
+          retention-days: 14
