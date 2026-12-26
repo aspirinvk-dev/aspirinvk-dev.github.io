@@ -75,15 +75,22 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD Actions secret"; exit 1; }
-          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS Actions secret"; exit 1; }
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD Actions secret"; exit 1; }
+          KEY_ALIAS="$ANDROID_KEY_ALIAS"
+          if ! keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/mealfit-upload.pfx" \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            KEY_ALIAS="$(keytool -list -v -storetype PKCS12 -keystore "$RUNNER_TEMP/mealfit-upload.pfx" \
+              -storepass:env ANDROID_KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -n 1)"
+            test -n "$KEY_ALIAS" || { echo "No key alias found in the PFX"; exit 1; }
+            echo "Configured alias was not in the PFX; using the alias found in the PFX."
+          fi
           ./gradlew --no-daemon bundleRelease
           jarsigner -storetype PKCS12 -keystore "$RUNNER_TEMP/mealfit-upload.pfx" \
             -storepass:env ANDROID_KEYSTORE_PASSWORD \
             -keypass:env ANDROID_KEY_PASSWORD \
             -signedjar "$RUNNER_TEMP/mealfit-release.aab" \
             app/build/outputs/bundle/release/app-release.aab \
-            "$ANDROID_KEY_ALIAS"
+            "$KEY_ALIAS"
           jarsigner -verify "$RUNNER_TEMP/mealfit-release.aab"
 
       - name: Upload signed AAB
