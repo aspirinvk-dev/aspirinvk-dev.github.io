@@ -1,0 +1,95 @@
+name: Build signed Mealfit Android AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out app source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare Android wrapper
+        run: |
+          test -d mealfit || { echo "mealfit/ app source was not found"; exit 1; }
+          mkdir -p android-shell
+          cp -R mealfit/. android-shell/www/
+          cat > android-shell/package.json <<'EOF'
+          {
+            "name": "mealfit-android",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "9.1.1",
+              "@capacitor/core": "9.1.1"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "9.1.1",
+              "typescript": "5.9.3"
+            }
+          }
+          EOF
+          cat > android-shell/capacitor.config.ts <<'EOF'
+          import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.ideaspray.mealfit',
+            appName: '한끼핏',
+            webDir: 'www',
+            android: { allowMixedContent: false }
+          };
+          export default config;
+          EOF
+          cd android-shell
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Restore upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 Actions secret"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mealfit-upload.jks"
+          test -s "$RUNNER_TEMP/mealfit-upload.jks"
+
+      - name: Build and sign Android App Bundle
+        working-directory: android-shell/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD Actions secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS Actions secret"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD Actions secret"; exit 1; }
+          ./gradlew --no-daemon bundleRelease
+          jarsigner -keystore "$RUNNER_TEMP/mealfit-upload.jks" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -keypass:env ANDROID_KEY_PASSWORD \
+            -signedjar "$RUNNER_TEMP/mealfit-release.aab" \
+            app/build/outputs/bundle/release/app-release.aab \
+            "$ANDROID_KEY_ALIAS"
+          jarsigner -verify "$RUNNER_TEMP/mealfit-release.aab"
+
+      - name: Upload signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: mealfit-signed-aab
+          path: ${{ runner.temp }}/mealfit-release.aab
+          if-no-files-found: error
+          retention-days: 14
