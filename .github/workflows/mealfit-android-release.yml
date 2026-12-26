@@ -65,7 +65,7 @@ jobs:
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 Actions secret"; exit 1; }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mealfit-upload.pfx"
-          test -s "$RUNNER_TEMP/mealfit-upload.jks"
+          test -s "$RUNNER_TEMP/mealfit-upload.pfx"
 
       - name: Build and sign Android App Bundle
         working-directory: android-shell/android
@@ -78,7 +78,7 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS Actions secret"; exit 1; }
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD Actions secret"; exit 1; }
           ./gradlew --no-daemon bundleRelease
-          jarsigner -keystore "$RUNNER_TEMP/mealfit-upload.jks" \
+          jarsigner -storetype PKCS12 -keystore "$RUNNER_TEMP/mealfit-upload.pfx" \
             -storepass:env ANDROID_KEYSTORE_PASSWORD \
             -keypass:env ANDROID_KEY_PASSWORD \
             -signedjar "$RUNNER_TEMP/mealfit-release.aab" \
