@@ -58,6 +58,8 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+          grep -E 'versionCode[[:space:]]+' android/app/build.gradle
 
       - name: Restore upload keystore
         env:
